@@ -41,8 +41,9 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:6
 .logo{font-weight:700;font-size:1.15rem}
 .links{display:flex;gap:22px;align-items:center;font-size:.92rem;color:var(--muted)}
 .links a:hover{color:var(--text)}
+#menu-toggle{display:none;border:1px solid var(--line);background:var(--surface);color:var(--text);padding:7px 11px;border-radius:10px;cursor:pointer;font:inherit}
 #theme{border:1px solid var(--line);background:var(--surface);color:var(--text);width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:1rem}
-@media(max-width:720px){.links a.l{display:none}}
+@media(max-width:720px){#menu-toggle{display:block}.links{display:none;position:absolute;top:62px;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;padding:8px 22px 16px;background:var(--bg);border-bottom:1px solid var(--line)}.links.open{display:flex}.links a{padding:10px 0}.links #theme{align-self:flex-start;margin-top:8px}}
 .progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--a),var(--b));z-index:20}
 .hero{min-height:100vh;display:flex;align-items:center;padding-top:90px}
 .tag{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--line);background:var(--surface);padding:6px 14px;border-radius:99px;font-size:.82rem;color:var(--muted)}
@@ -57,7 +58,8 @@ h1{font-size:clamp(2.6rem,7vw,5rem);line-height:1.05;margin:22px 0 14px;letter-s
 .btn{padding:13px 24px;border-radius:12px;font-weight:500;border:1px solid var(--line);background:var(--surface);transition:.25s;cursor:pointer;color:var(--text);font-family:inherit;font-size:.95rem}
 .btn:hover{transform:translateY(-3px);box-shadow:0 10px 30px var(--glow)}
 .btn.p{background:linear-gradient(90deg,var(--a),var(--b));color:#fff;border:0}
-.hero .wrap{display:grid;grid-template-columns:1.35fr 1fr;gap:40px;align-items:center}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:40px;align-items:center}
+.hl{min-width:0}
 @property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
 .pw{position:relative;display:flex;flex-direction:column;align-items:center;animation:float 6s ease-in-out infinite}
 @keyframes float{50%{transform:translateY(-12px)}}
@@ -69,7 +71,7 @@ h1{font-size:clamp(2.6rem,7vw,5rem);line-height:1.05;margin:22px 0 14px;letter-s
 .photo.has img{display:block}.photo.has .ph{display:none}
 .ph{text-align:center;color:var(--muted);font-size:.85rem}.ph b{font-size:4.5rem;line-height:1;display:block;margin-bottom:6px}
 .chipf{margin-top:-16px;position:relative;background:var(--surface);border:1px solid var(--line);padding:6px 14px;border-radius:99px;font-size:.78rem;box-shadow:0 8px 24px var(--glow)}
-@media(max-width:860px){.hero .wrap{grid-template-columns:1fr}.pw{order:-1;margin-top:10px}.photo{width:210px}}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr);gap:28px}.pw{order:-1;margin-top:10px}.photo{width:210px}}
 .live{float:right;font-size:.7rem;color:#22c55e;border:1px solid #22c55e55;padding:2px 9px;border-radius:99px;background:#22c55e14;animation:pulse2 2.4s infinite}
 @keyframes pulse2{50%{opacity:.55}}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px;margin-top:56px;max-width:640px}
@@ -88,8 +90,8 @@ h2{font-size:clamp(1.8rem,4vw,2.7rem);letter-spacing:-.02em;margin:8px 0 36px}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
 .tab{padding:8px 16px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer;font:inherit;font-size:.88rem;transition:.2s}
 .tab.on,.tab:hover{color:#fff;background:linear-gradient(90deg,var(--a),var(--b));border-color:transparent}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:18px}
-.skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:18px}
+.skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px}
 .skills .card h3{font-size:1rem;margin-bottom:14px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{font-size:.8rem;padding:5px 11px;border-radius:8px;background:var(--bg);border:1px solid var(--line);transition:.2s}
@@ -112,9 +114,14 @@ h2{font-size:clamp(1.8rem,4vw,2.7rem);letter-spacing:-.02em;margin:8px 0 36px}
 .contact{text-align:center}
 .contact p{color:var(--muted);max-width:520px;margin:0 auto 28px}
 .contact .btns{justify-content:center}
+.blog-preview{max-width:760px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:20px}
+.blog-preview p{color:var(--muted)}
 footer{border-top:1px solid var(--line);padding:26px 0;text-align:center;color:var(--muted);font-size:.85rem}
 .rv{opacity:0;transform:translateY(34px);transition:opacity .8s,transform .8s cubic-bezier(.2,.7,.2,1)}
 .rv.in{opacity:1;transform:none}
+@media(max-width:720px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}section{padding:76px 0}}
+@media(max-width:600px){.blog-preview{grid-template-columns:1fr;justify-items:start}}
+@media(max-width:400px){.wrap{padding-left:18px;padding-right:18px}.links{padding-left:18px;padding-right:18px}.card{padding:18px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
 </style>
 </head>
@@ -125,8 +132,9 @@ footer{border-top:1px solid var(--line);padding:26px 0;text-align:center;color:v
 
 <nav><div class="wrap">
   <a href="#home" class="logo mono"><span class="grad">&lt;RB/&gt;</span></a>
-  <div class="links">
-    <a class="l" href="#about">About</a><a class="l" href="#skills">Skills</a><a class="l" href="#projects">Projects</a><a class="l" href="#achievements">Achievements</a><a href="#contact">Contact</a>
+  <button id="menu-toggle" aria-expanded="false" aria-controls="site-links" aria-label="Open navigation menu">Menu</button>
+  <div class="links" id="site-links">
+    <a href="#about">About</a><a href="#skills">Skills</a><a href="#projects">Projects</a><a href="#achievements">Achievements</a><a href="/blog/">Blog</a><a href="#contact">Contact</a>
     <button id="theme" aria-label="Toggle theme">◐</button>
   </div>
 </div></nav>
@@ -182,6 +190,14 @@ footer{border-top:1px solid var(--line);padding:26px 0;text-align:center;color:v
   <div class="grid" id="projGrid"></div>
 </div></section>
 
+<section id="blog"><div class="wrap">
+  <div class="eyebrow">// blog</div><h2 class="rv">Notes on <span class="grad">software &amp; AI</span></h2>
+  <div class="card blog-preview rv">
+    <p>Practical ideas on software engineering, AI integration, and building useful products. Read the latest article on adding AI to business software.</p>
+    <a class="btn p" href="/blog/">Visit the blog</a>
+  </div>
+</div></section>
+
 <section id="achievements"><div class="wrap">
   <div class="eyebrow">// milestones</div><h2 class="rv">Competitions &amp; <span class="grad">achievements</span></h2>
   <div class="tl">
@@ -225,6 +241,11 @@ const projects=[
 ];
 const cats={all:"All",web:"Web",mobile:"Mobile",ai:"AI & Data"};
 const $=s=>document.querySelector(s);
+const menuToggle=$('#menu-toggle'),siteLinks=$('#site-links');
+function closeMenu(){menuToggle.setAttribute('aria-expanded','false');menuToggle.setAttribute('aria-label','Open navigation menu');siteLinks.classList.remove('open')}
+menuToggle.onclick=()=>{const open=menuToggle.getAttribute('aria-expanded')!=='true';menuToggle.setAttribute('aria-expanded',String(open));menuToggle.setAttribute('aria-label',open?'Close navigation menu':'Open navigation menu');siteLinks.classList.toggle('open',open)};
+siteLinks.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMenu));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
 $('#skillGrid').innerHTML=skills.map(([h,l])=>`<div class="card rv"><h3 class="grad">${h}</h3><div class="chips">${l.map(x=>`<span class="chip mono">${x}</span>`).join('')}</div></div>`).join('');
 $('#projGrid').innerHTML=projects.map(p=>`<article class="card proj rv" data-c="${p.c}"><div class="ico">${p.i}</div>${p.w?'<span class="live mono">● In progress</span>':''}<h3>${p.t}</h3><div class="r mono">${p.r}</div><p>${p.d}</p><ul>${p.f.map(x=>`<li>${x}</li>`).join('')}</ul><div class="chips">${p.s.map(x=>`<span class="chip mono">${x}</span>`).join('')}</div>${p.u?`<a class="gl mono" href="${p.u}" target="_blank" rel="noopener">View on GitHub ↗</a>`:''}</article>`).join('');
 $('#tabs').innerHTML=Object.entries(cats).map(([k,v],i)=>`<button class="tab ${i?'':'on'}" data-k="${k}">${v}</button>`).join('');
