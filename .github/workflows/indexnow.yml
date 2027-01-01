@@ -1,0 +1,91 @@
+name: IndexNow URL notifications
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '*.html'
+      - '**/*.html'
+      - 'sitemap.xml'
+      - 'da4167d16d3e457d9edeab55c3ba7c8c.txt'
+      - '.github/workflows/indexnow.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Submit changed pages
+        env:
+          BEFORE: ${{ github.event.before }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+
+          key_file="da4167d16d3e457d9edeab55c3ba7c8c.txt"
+          key="$(tr -d '\r\n' < "$key_file")"
+          key_url="https://barikaricky.dev/$key_file"
+          urls_file="$(mktemp)"
+          response_file="$(mktemp)"
+          trap 'rm -f "$urls_file" "$response_file"' EXIT
+
+          while IFS= read -r file; do
+            case "$file" in
+              index.html) url="https://barikaricky.dev/" ;;
+              */index.html) url="https://barikaricky.dev/${file%/index.html}/" ;;
+              *.html) url="https://barikaricky.dev/$file" ;;
+              *) continue ;;
+            esac
+            printf '%s\n' "$url"
+          done < <(git diff --name-only "$BEFORE" "$SHA" -- '*.html') | sort -u > "$urls_file"
+
+          key_changed="$(git diff --name-only "$BEFORE" "$SHA" -- "$key_file")"
+          sitemap_changed="$(git diff --name-only "$BEFORE" "$SHA" -- sitemap.xml)"
+          if [[ -n "$key_changed" || ( ! -s "$urls_file" && -n "$sitemap_changed" ) ]]; then
+            python3 -c 'import sys, xml.etree.ElementTree as ET; root=ET.parse(sys.argv[1]).getroot(); ns={"s":"http://www.sitemaps.org/schemas/sitemap/0.9"}; print("\n".join(node.text for node in root.findall("s:url/s:loc", ns) if node.text))' sitemap.xml > "$urls_file"
+          elif [[ ! -s "$urls_file" ]]; then
+            echo "No changed HTML pages to submit."
+            exit 0
+          fi
+
+          if [[ ! -s "$urls_file" ]]; then
+            echo "No URLs found to submit." >&2
+            exit 1
+          fi
+
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent "$key_url" -o "$response_file" 2>/dev/null &&
+              [[ "$(tr -d '\r\n' < "$response_file")" == "$key" ]]; then
+              break
+            fi
+            if [[ "$attempt" -eq 30 ]]; then
+              echo "IndexNow key file was not published at $key_url." >&2
+              exit 1
+            fi
+            sleep 10
+          done
+
+          urls_json="$(jq -Rsc 'split("\n") | map(select(length > 0))' "$urls_file")"
+          payload="$(jq -cn \
+            --arg host "barikaricky.dev" \
+            --arg key "$key" \
+            --arg keyLocation "$key_url" \
+            --argjson urlList "$urls_json" \
+            '{host: $host, key: $key, keyLocation: $keyLocation, urlList: $urlList}')"
+
+          status="$(curl --silent --show-error --output "$response_file" --write-out '%{http_code}' \
+            --header 'Content-Type: application/json; charset=utf-8' \
+            --data-binary "$payload" \
+            'https://api.indexnow.org/indexnow')"
+          if [[ "$status" != "200" && "$status" != "202" ]]; then
+            echo "IndexNow submission failed with HTTP $status." >&2
+            cat "$response_file" >&2
+            exit 1
+          fi
+
+          echo "IndexNow returned HTTP $status for $(wc -l < "$urls_file") page URL(s)."
